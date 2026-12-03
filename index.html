@@ -2,52 +2,153 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Игротека — Firebase + Supabase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>игротека — оценки игр</title>
 <style>
-  body{font-family:sans-serif;background:#0f1226;color:#eef;max-width:520px;margin:30px auto;padding:0 16px}
-  input,button{padding:9px;margin:4px 0;border-radius:8px;border:1px solid #333a66;background:#1a1f3d;color:#eef;font-size:14px}
-  input{width:100%;box-sizing:border-box}
-  button{cursor:pointer;background:#6d4df6;border:none;color:#fff;font-weight:700}
-  button:hover{filter:brightness(1.15)}
-  li{margin:6px 0}
-  hr{border-color:#333a66}
-  #app{display:none}
-  .row{display:flex;gap:8px}.row button{flex:1}
-  .status{font-size:12px;color:#8f97c9;margin-top:18px}
-  .status b{color:#3dff8b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#f2f2f2;color:#111;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.top{background:#000;height:56px;display:flex;align-items:center;position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:14px;width:100%}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:28px;height:28px;background:#ffcc00;color:#000;font-weight:900;font-size:17px;display:grid;place-items:center;border-radius:3px}
+.logo-text{color:#fff;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.spacer{flex:1}
+#live{display:flex;align-items:center;gap:6px;color:#888;font-size:11px;font-weight:700;letter-spacing:.08em}
+#live .dot{width:8px;height:8px;border-radius:50%;background:#666}
+#live.on{color:#66cc33}#live.on .dot{background:#66cc33}
+#hdr-user{color:#ccc;font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btn-logout{background:#ffcc00;border:none;color:#000;font-weight:700;padding:7px 12px;border-radius:3px}
+#btn-logout:hover{background:#e6b800}
+main{padding:24px 16px 8px;max-width:960px;margin:0 auto}
+.panel{background:#fff;border:1px solid #e3e3e3;border-radius:4px;padding:16px}
+h1{font-size:22px;font-weight:800}
+h2{font-size:15px;font-weight:800;margin-bottom:10px}
+.sub{color:#777;font-size:13px;margin:4px 0 14px}
+.field{border:1px solid #ccc;border-radius:3px;padding:9px 10px;background:#fff;color:#111;width:100%}
+.field:focus{outline:none;border-color:#000;box-shadow:0 0 0 2px rgba(255,204,0,.4)}
+.btn{background:#000;color:#fff;border:none;border-radius:3px;padding:10px 16px;font-weight:700}
+.btn:hover{background:#333}
+.btn-ghost{background:#fff;color:#111;border:1px solid #ccc}
+.btn-ghost:hover{border-color:#000;background:#fff}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.divider{display:flex;align-items:center;gap:10px;color:#999;font-size:11px;font-weight:700;margin:14px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#ddd}
+.oauth{display:flex;gap:8px}
+.oauth button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid #ccc;border-radius:3px;padding:9px;font-weight:700;color:#111}
+.oauth button:hover{border-color:#000}
+.oauth svg{width:16px;height:16px}
+#auth-msg{margin-top:12px;padding:9px 12px;border-radius:3px;font-size:13px;font-weight:600}
+#auth-msg.err{background:#fdecec;border:1px solid #f5c6c6;color:#c00}
+#auth-msg.ok{background:#eef7e6;border:1px solid #cfe6b8;color:#3c7a10}
+.auth-card{max-width:400px;margin:40px auto}
+.add-grid{display:grid;grid-template-columns:1fr 150px 90px auto auto;gap:8px;align-items:center}
+.toolbar{display:flex;gap:12px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:8px 10px;font-weight:700;color:#666}
+.tabs button:hover{color:#000}
+.tabs button.active{color:#000;border-color:#ffcc00}
+.tabs small{color:#999;font-weight:400}
+.tools{display:flex;gap:8px}
+.tools .field{width:190px}
+.tools select.field{width:160px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid #e3e3e3;border-radius:4px;padding:10px 14px}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat span{font-size:11px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+#list{list-style:none}
+#list li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3e3e3;border-radius:4px;padding:12px;margin-bottom:8px}
+#list li:hover{border-color:#aaa}
+#list li.pending{opacity:.5}
+.mscore{width:44px;height:44px;border-radius:4px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}
+.grow{flex:1;min-width:0}
+.title{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:#777;font-size:12px;margin-top:2px}
+.uscore{width:34px;height:34px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-weight:700;font-size:12px;flex-shrink:0}
+.icon-btn{border:none;background:none;color:#999;padding:6px}
+.icon-btn:hover{color:#000}
+.icon-btn.del:hover{color:#c00}
+.icon-btn svg{width:15px;height:15px;display:block}
+.empty{color:#888;text-align:center;padding:36px 0}
+.status{color:#888;font-size:12px;margin:18px 0 26px;text-align:center}
+.status b{color:#3c7a10}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.toast{background:#000;color:#fff;border-radius:4px;padding:11px 14px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast button{background:#ffcc00;border:none;color:#000;font-weight:700;border-radius:3px;padding:5px 10px}
+@media(max-width:700px){.add-grid{grid-template-columns:1fr 1fr}.add-grid .btn{grid-column:span 1}#hdr-user{display:none}.tools{width:100%}.tools .field{flex:1;width:auto}}
 </style>
 </head>
 <body>
-<h1>Игротека</h1>
 
-<div id="auth">
-  <input id="email" type="email" placeholder="почта">
-  <input id="password" type="password" placeholder="пароль (от 6 символов)">
-  <div class="row">
-    <button onclick="signIn()">Войти</button>
-    <button onclick="signUp()">Регистрация</button>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="logo-mark">и</span><span class="logo-text">игротека</span></a>
+  <div class="spacer"></div>
+  <span id="live"><span class="dot"></span><span id="live-text">OFFLINE</span></span>
+  <span id="hdr-user" hidden></span>
+  <button id="btn-logout" hidden>Выйти</button>
+</div></header>
+
+<main>
+  <section id="screen-auth"><div class="panel auth-card">
+    <h1>Вход в игротеку</h1>
+    <p class="sub">Коллекция игр с оценками в стиле Metacritic</p>
+    <input class="field" id="email" type="email" placeholder="почта" style="margin-bottom:8px">
+    <input class="field" id="password" type="password" placeholder="пароль (от 6 символов)">
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="btn-signin">Войти</button>
+      <button class="btn btn-ghost" id="btn-signup">Регистрация</button>
+    </div>
+    <div class="divider">ИЛИ</div>
+    <div class="oauth">
+      <button id="btn-github"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</button>
+      <button id="btn-google"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.44 1.15-4.08 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.63H1.29a12 12 0 0 0 0 10.74l3.98-3.09z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 12 12 0 0 0 1.29 6.63l3.98 3.09C6.22 6.87 8.87 4.76 12 4.76z"/></svg>Google</button>
+    </div>
+    <div id="auth-msg" hidden></div>
+  </div></section>
+
+  <div id="screen-app" hidden>
+    <div class="panel">
+      <h2 id="form-head">Добавить игру</h2>
+      <form id="form-add" class="add-grid">
+        <input class="field" id="f-title" placeholder="название игры" autocomplete="off">
+        <select class="field" id="f-genre"></select>
+        <input class="field" id="f-rating" type="number" min="1" max="10" placeholder="1-10">
+        <button class="btn" id="btn-add" type="submit">Добавить</button>
+        <button class="btn btn-ghost" id="btn-cancel" type="button" hidden>Отмена</button>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="chips"></div>
+      <div class="tools">
+        <input class="field" id="search" placeholder="поиск…" autocomplete="off">
+        <select class="field" id="sort">
+          <option value="score">по оценке</option>
+          <option value="new">по дате</option>
+          <option value="title">по алфавиту</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stat-count">0</b><span>игр</span></div>
+      <div class="stat"><b id="stat-avg">—</b><span>средний metascore</span></div>
+      <div class="stat"><b id="stat-genre">—</b><span>любимый жанр</span></div>
+    </div>
+
+    <ul id="list"></ul>
   </div>
-  <div class="row">
-    <button onclick="oauth('github')">GitHub</button>
-    <button onclick="oauth('google')">Google</button>
-  </div>
-</div>
 
-<div id="app">
-  <p><span id="who"></span> <button onclick="signOut()">Выйти</button></p>
-  <hr>
-  <input id="title" placeholder="название игры">
-  <input id="genre" placeholder="жанр">
-  <input id="rating" type="number" min="1" max="10" placeholder="оценка 1-10">
-  <button onclick="addGame()">Добавить</button>
-  <ul id="list"></ul>
-</div>
+  <p class="status"><span id="fb-status">Firebase: подключаюсь…</span> · <span id="sb-status">Supabase: жду вход</span></p>
+</main>
 
-<p class="status"><span id="fb-status">Firebase: подключаюсь…</span> · <span id="sb-status">Supabase: жду вход</span></p>
+<div id="toasts"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
   const firebaseConfig = {
     apiKey: "AIzaSyC7lOXQtxA6NYinu2A9_obnzt-j6iumt00",
     authDomain: "project-c382b.firebaseapp.com",
@@ -56,7 +157,6 @@
     messagingSenderId: "424049555839",
     appId: "1:424049555839:web:42959d18c0d2e4da02c24a"
   };
-
   const app = initializeApp(firebaseConfig);
   document.getElementById('fb-status').innerHTML = 'Firebase: <b>подключен</b>';
 </script>
@@ -65,47 +165,151 @@
 <script>
 const SB_URL = 'https://klqnqqfjfzklxdooiywt.supabase.co';
 const SB_KEY = 'sb_publishable_6y7Yz3BvaLYFzTKT18-1SQ_8E_kw9Zd';
-
 const db = supabase.createClient(SB_URL, SB_KEY);
 const $ = id => document.getElementById(id);
+const GENRES = ['RPG','Шутер','Стратегия','Инди','Хоррор','Гонки','Другое'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-async function signUp(){
-  const {data, error} = await db.auth.signUp({email:$('email').value, password:$('password').value});
-  if(error) return alert(error.message);
-  alert(data.session ? 'Готово, ты внутри' : 'Подтверди почту или выключи Confirm email в Supabase');
-}
-async function signIn(){
-  const {error} = await db.auth.signInWithPassword({email:$('email').value, password:$('password').value});
-  if(error) alert(error.message);
-}
-function oauth(p){ db.auth.signInWithOAuth({provider:p, options:{redirectTo:location.origin+location.pathname}}); }
-async function signOut(){ await db.auth.signOut(); }
+const ms = r => r == null ? null : r * 10;
+const scoreBg = s => s == null ? '#999' : s >= 75 ? '#66cc33' : s >= 50 ? '#ffcc33' : '#ff0000';
+const scoreFg = s => s != null && s >= 50 && s < 75 ? '#000' : '#fff';
 
-async function addGame(){
-  if(!$('title').value.trim()) return alert('Впиши название');
-  const {error} = await db.from('games').insert({
-    title:$('title').value.trim(), genre:$('genre').value, rating:+$('rating').value||null
-  });
-  if(error) return alert(error.message);
-  $('title').value = $('genre').value = $('rating').value = '';
-  loadGames();
-}
+let games = [], query = '', genre = 'all', sortBy = 'score', editingId = null, channel = null, rtTimer = null;
+
+$('btn-signin').onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  if (error) authMsg(error.message);
+};
+$('btn-signup').onclick = async () => {
+  const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value });
+  if (error) return authMsg(error.message);
+  authMsg(data.session ? 'Готово, ты внутри' : 'Подтверди почту или выключи Confirm email в Supabase', true);
+};
+$('btn-github').onclick = () => oauth('github');
+$('btn-google').onclick = () => oauth('google');
+$('btn-logout').onclick = () => db.auth.signOut();
+function oauth(p){ db.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } }); }
+function authMsg(t, ok){ const el = $('auth-msg'); el.textContent = t; el.className = ok ? 'ok' : 'err'; el.hidden = false; }
 
 async function loadGames(){
-  const {data, error} = await db.from('games').select('*').order('id',{ascending:false});
-  if(error) return alert(error.message);
-  $('list').innerHTML = data.map(g =>
-    `<li><b>${g.title}</b> — ${g.genre||''} ${g.rating ? '— '+g.rating+'/10' : ''}</li>`).join('');
+  const { data, error } = await db.from('games').select('*').order('created_at', { ascending: false });
+  if (error) return alert(error.message);
+  games = data; renderAll();
+}
+$('form-add').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('f-title').value.trim();
+  if (!title) return alert('Впиши название');
+  const row = { title, genre: $('f-genre').value, rating: +$('f-rating').value || null };
+  if (editingId){
+    const id = editingId; cancelEdit();
+    const { error } = await db.from('games').update(row).eq('id', id);
+    if (error) return alert(error.message);
+    toast('Сохранено');
+  } else {
+    const temp = { id: 'tmp' + Date.now(), ...row, created_at: new Date().toISOString(), _pending: true };
+    games.unshift(temp); renderAll();
+    const { error } = await db.from('games').insert(row);
+    games = games.filter(g => g.id !== temp.id);
+    if (error){ renderAll(); return alert(error.message); }
+    toast('«' + title + '» добавлена');
+  }
+  $('f-title').value = ''; $('f-rating').value = '';
+  loadGames();
+});
+function startEdit(id){
+  const g = games.find(x => String(x.id) === String(id)); if (!g) return;
+  editingId = id;
+  $('f-title').value = g.title; $('f-genre').value = g.genre || 'Другое'; $('f-rating').value = g.rating || '';
+  $('form-head').textContent = 'Редактирование'; $('btn-add').textContent = 'Сохранить'; $('btn-cancel').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelEdit(){
+  editingId = null;
+  $('form-head').textContent = 'Добавить игру'; $('btn-add').textContent = 'Добавить'; $('btn-cancel').hidden = true;
+  $('f-title').value = ''; $('f-rating').value = '';
+}
+$('btn-cancel').onclick = cancelEdit;
+async function deleteGame(id){
+  const g = games.find(x => String(x.id) === String(id)); if (!g) return;
+  games = games.filter(x => String(x.id) !== String(id)); renderAll();
+  const { error } = await db.from('games').delete().eq('id', id);
+  if (error){ games.push(g); renderAll(); return alert(error.message); }
+  toast('Удалено «' + g.title + '»', { label: 'Вернуть', fn: () => db.from('games').insert({ title: g.title, genre: g.genre, rating: g.rating }) });
 }
 
-db.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'games'},loadGames).subscribe();
-
-db.auth.onAuthStateChange((_e, session) => {
-  $('auth').style.display = session ? 'none' : 'block';
-  $('app').style.display = session ? 'block' : 'none';
-  $('sb-status').innerHTML = session ? 'Supabase: <b>вход выполнен</b>' : 'Supabase: жду вход';
-  if(session){ $('who').textContent = session.user.email; loadGames(); }
+function visible(){
+  let a = [...games];
+  if (genre !== 'all') a = a.filter(g => g.genre === genre);
+  if (query) a = a.filter(g => (g.title + ' ' + (g.genre || '')).toLowerCase().includes(query));
+  const by = {
+    score: (a,b) => (b.rating||0) - (a.rating||0),
+    new:   (a,b) => new Date(b.created_at) - new Date(a.created_at),
+    title: (a,b) => a.title.localeCompare(b.title, 'ru')
+  };
+  return a.sort(by[sortBy]);
+}
+function renderAll(){ renderChips(); renderStats(); renderList(); }
+function renderChips(){
+  const c = {}; games.forEach(g => c[g.genre] = (c[g.genre]||0)+1);
+  $('chips').innerHTML = `<button data-g="all" class="${genre==='all'?'active':''}">Все <small>${games.length}</small></button>` +
+    GENRES.map(g => `<button data-g="${g}" class="${genre===g?'active':''}">${g} <small>${c[g]||0}</small></button>`).join('');
+}
+function renderStats(){
+  $('stat-count').textContent = games.length;
+  const r = games.filter(g => g.rating != null);
+  const avg = r.length ? Math.round(r.reduce((s,g) => s + g.rating, 0) / r.length * 10) : null;
+  $('stat-avg').textContent = avg ?? '—'; $('stat-avg').style.color = avg == null ? '#111' : scoreBg(avg);
+  const c = {}; games.forEach(g => c[g.genre] = (c[g.genre]||0)+1);
+  $('stat-genre').textContent = Object.entries(c).sort((a,b) => b[1]-a[1])[0]?.[0] || '—';
+}
+function renderList(){
+  const a = visible();
+  if (!a.length){ $('list').innerHTML = '<div class="empty">Пока пусто — добавь первую игру выше.</div>'; return; }
+  $('list').innerHTML = a.map(g => {
+    const s = ms(g.rating);
+    return `<li class="${g._pending?'pending':''}">
+      <div class="mscore" style="background:${scoreBg(s)};color:${scoreFg(s)}">${s ?? 'tbd'}</div>
+      <div class="grow"><div class="title">${esc(g.title)}</div>
+        <div class="meta">${esc(g.genre || 'Другое')} · ${new Date(g.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}${g._pending?' · сохраняется…':''}</div></div>
+      <div class="uscore" style="border-color:${scoreBg(s)};color:${s==null?'#999':scoreBg(s)}">${g.rating != null ? g.rating.toFixed(1) : 'tbd'}</div>
+      <button class="icon-btn" data-edit="${g.id}" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="icon-btn del" data-del="${g.id}" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+    </li>`;
+  }).join('');
+}
+$('list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]'); if (ed) return startEdit(ed.dataset.edit);
+  const del = e.target.closest('[data-del]'); if (del) return deleteGame(del.dataset.del);
 });
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b){ genre = b.dataset.g; renderAll(); } });
+$('search').addEventListener('input', () => { query = $('search').value.trim().toLowerCase(); renderList(); });
+$('sort').addEventListener('change', () => { sortBy = $('sort').value; renderList(); });
+
+function setLive(on){ $('live').classList.toggle('on', on); $('live-text').textContent = on ? 'LIVE' : 'OFFLINE'; }
+db.auth.onAuthStateChange((_e, session) => {
+  $('screen-auth').hidden = !!session;
+  $('screen-app').hidden = !session;
+  $('hdr-user').hidden = !session; $('btn-logout').hidden = !session;
+  $('sb-status').innerHTML = session ? 'Supabase: <b>вход выполнен</b>' : 'Supabase: жду вход';
+  if (session){
+    $('hdr-user').textContent = session.user.email;
+    loadGames();
+    if (!channel) channel = db.channel('live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, () => { clearTimeout(rtTimer); rtTimer = setTimeout(loadGames, 250); })
+      .subscribe(st => setLive(st === 'SUBSCRIBED'));
+  } else if (channel){ db.removeChannel(channel); channel = null; setLive(false); games = []; renderAll(); }
+});
+
+function toast(msg, action){
+  const el = document.createElement('div'); el.className = 'toast';
+  el.innerHTML = '<span>' + esc(msg) + '</span>' + (action ? '<button>' + esc(action.label) + '</button>' : '');
+  $('toasts').appendChild(el);
+  const t = setTimeout(() => el.remove(), 5000);
+  if (action) el.querySelector('button').onclick = () => { clearTimeout(t); el.remove(); action.fn(); };
+}
+
+$('f-genre').innerHTML = GENRES.map(g => `<option>${g}</option>`).join('');
 </script>
 </body>
 </html>
