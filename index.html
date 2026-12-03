@@ -135,7 +135,7 @@ h2{font-size:15px;font-weight:800;margin-bottom:10px}
 
     <div class="stats">
       <div class="stat"><b id="stat-count">0</b><span>игр</span></div>
-      <div class="stat"><b id="stat-avg">—</b><span>средний metascore</span></div>
+      <div class="stat"><b id="stat-avg">—</b><span>средний игроскор</span></div>
       <div class="stat"><b id="stat-genre">—</b><span>любимый жанр</span></div>
     </div>
 
@@ -167,7 +167,7 @@ const SB_URL = 'https://klqnqqfjfzklxdooiywt.supabase.co';
 const SB_KEY = 'sb_publishable_6y7Yz3BvaLYFzTKT18-1SQ_8E_kw9Zd';
 const db = supabase.createClient(SB_URL, SB_KEY);
 const $ = id => document.getElementById(id);
-const GENRES = ['RPG','Шутер','Стратегия','Инди','Хоррор','Гонки','Другое'];
+const GENRES = ['RPG','Шутер','Стратегия','Инди','Хоррор','Гонки', 'Песочница', 'Другое'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const ms = r => r == null ? null : r * 10;
@@ -183,7 +183,7 @@ $('btn-signin').onclick = async () => {
 $('btn-signup').onclick = async () => {
   const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('password').value });
   if (error) return authMsg(error.message);
-  authMsg(data.session ? 'Готово, ты внутри' : 'Подтверди почту или выключи Confirm email в Supabase', true);
+  authMsg(data.session ? 'Готово, вход выполнен' : 'Подтвердите вход, через сообщение в почте', true);
 };
 $('btn-github').onclick = () => oauth('github');
 $('btn-google').onclick = () => oauth('google');
