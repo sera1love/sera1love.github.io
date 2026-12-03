@@ -1,11 +1,92 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <title>HTML</title>
+<meta charset="UTF-8">
+<title>Игротека</title>
+<style>
+  body{font-family:sans-serif;background:#0f1226;color:#eef;max-width:520px;margin:30px auto;padding:0 16px}
+  input,button{padding:9px;margin:4px 0;border-radius:8px;border:1px solid #333a66;background:#1a1f3d;color:#eef;font-size:14px}
+  input{width:100%;box-sizing:border-box}
+  button{cursor:pointer;background:#6d4df6;border:none;color:#fff;font-weight:700}
+  button:hover{filter:brightness(1.15)}
+  li{margin:6px 0}
+  hr{border-color:#333a66}
+  #app{display:none}
+  .row{display:flex;gap:8px}.row button{flex:1}
+</style>
 </head>
 <body>
-  <h1>Pages работает</h1>
-  <script src="script.js"></script>
+<h1>Игротека</h1>
+
+<div id="auth">
+  <input id="email" type="email" placeholder="почта">
+  <input id="password" type="password" placeholder="пароль (от 6 символов)">
+  <div class="row">
+    <button onclick="signIn()">Войти</button>
+    <button onclick="signUp()">Регистрация</button>
+  </div>
+  <div class="row">
+    <button onclick="oauth('github')">GitHub</button>
+    <button onclick="oauth('google')">Google</button>
+  </div>
+</div>
+
+<div id="app">
+  <p><span id="who"></span> <button onclick="signOut()">Выйти</button></p>
+  <hr>
+  <input id="title" placeholder="название игры">
+  <input id="genre" placeholder="жанр">
+  <input id="rating" type="number" min="1" max="10" placeholder="оценка 1-10">
+  <button onclick="addGame()">Добавить</button>
+  <ul id="list"></ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL = 'https://klqnqqfjfzklyxdooiywt.supabase.co';
+const SB_KEY = 'sb_publishable_6y7Yz3BvaLYFzTKT18-iSQ_8E_kw9Zd';
+
+const db = supabase.createClient(SB_URL, SB_KEY);
+const $ = id => document.getElementById(id);
+
+async function signUp(){
+  const {data, error} = await db.auth.signUp({email:$('email').value, password:$('password').value});
+  if(error) return alert(error.message);
+  alert(data.session ? 'Готово, ты внутри' : 'Подтверди почту или выключи Confirm email в Supabase');
+}
+async function signIn(){
+  const {error} = await db.auth.signInWithPassword({email:$('email').value, password:$('password').value});
+  if(error) alert(error.message);
+}
+function oauth(p){ db.auth.signInWithOAuth({provider:p, options:{redirectTo:location.origin+location.pathname}}); }
+async function signOut(){ await db.auth.signOut(); }
+
+async function addGame(){
+  if(!$('title').value.trim()) return alert('Впиши название');
+  const {error} = await db.from('games').insert({
+    title:$('title').value.trim(), genre:$('genre').value, rating:+$('rating').value||null
+  });
+  if(error) return alert(error.message);
+  $('title').value = $('genre').value = $('rating').value = '';
+  loadGames();
+}
+
+async function loadGames(){
+  const {data, error} = await db.from('games').select('*').order('id',{ascending:false});
+  if(error) return alert(error.message);
+  $('list').innerHTML = data.map(g =>
+    `<li><b>${g.title}</b> — ${g.genre||''} ${g.rating ? '— '+g.rating+'/10' : ''}</li>`).join('');
+}
+
+// realtime: список обновляется сам при изменениях в базе
+db.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'games'},loadGames).subscribe();
+
+// есть сессия — приложение, нет — вход
+db.auth.onAuthStateChange((_e, session) => {
+  $('auth').style.display = session ? 'none' : 'block';
+  $('app').style.display = session ? 'block' : 'none';
+  if(session){ $('who').textContent = session.user.email; loadGames(); }
+});
+</script>
 </body>
 </html>
