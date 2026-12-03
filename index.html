@@ -185,8 +185,6 @@ $('btn-signup').onclick = async () => {
   if (error) return authMsg(error.message);
   authMsg(data.session ? 'Готово, вход выполнен' : 'Подтвердите вход, через сообщение в почте', true);
 };
-$('btn-github').onclick = () => oauth('github');
-$('btn-google').onclick = () => oauth('google');
 $('btn-logout').onclick = () => db.auth.signOut();
 function oauth(p){ db.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } }); }
 function authMsg(t, ok){ const el = $('auth-msg'); el.textContent = t; el.className = ok ? 'ok' : 'err'; el.hidden = false; }
